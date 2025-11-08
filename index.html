@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Gastos Semanales</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <div class="encabezado">
+      <img src="logo-colegio.jpeg" alt="Logo del Colegio" class="logo">
+      <h1>Calculadora de Gastos Semanales</h1>
+    </div>
+
+    <p>Ingresá tus gastos diarios y tu ingreso semanal para calcular tu ahorro, promedio diario y ver un resumen detallado.</p>
+
+    <form id="formulario">
+      <input type="text" id="nombre" placeholder="👤 Nombre" required>
+      <input type="number" id="ingreso" placeholder="💰 Ingreso semanal" required>
+      <input type="number" id="lunes" placeholder="🌞 Gasto lunes" required>
+      <input type="number" id="martes" placeholder="📅 Gasto martes" required>
+      <input type="number" id="miercoles" placeholder="📆 Gasto miércoles" required>
+      <input type="number" id="jueves" placeholder="📌 Gasto jueves" required>
+      <input type="number" id="viernes" placeholder="🍻 Gasto viernes" required>
+      <input type="number" id="sabado" placeholder="🏖 Gasto sábado" required>
+      <input type="number" id="domingo" placeholder="🌅 Gasto domingo" required>
+
+      <div class="botones">
+        <button type="button" onclick="calcular()">🧮 Calcular</button>
+        <button type="reset" onclick="limpiar()">🧹 Limpiar</button>
+      </div>
+    </form>
+
+    <div class="barra-externa">
+      <div id="barra-interna"></div>
+    </div>
+
+    <div id="resultado"></div>
+
+    <table id="tabla-resumen" class="tabla">
+      <thead>
+        <tr>
+          <th>Día</th>
+          <th>Gasto ($)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr>
+          <td><strong>Total</strong></td>
+          <td id="totalTabla">0</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <footer>
+      © 2025 - Instituto Privado Rivadavia | Calculadora de Gastos
+    </footer>
+  </div>
+
+  <script>
+    function calcular() {
+      const nombre = document.getElementById('nombre').value;
+      const ingreso = parseFloat(document.getElementById('ingreso').value) || 0;
+
+      const dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+      const ids = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
+      const gastos = ids.map(id => parseFloat(document.getElementById(id).value) || 0);
+
+      const totalGastos = gastos.reduce((a, b) => a + b, 0);
+      const promedioDiario = totalGastos / 7;
+      const ahorro = ingreso - totalGastos;
+      const porcentajeAhorro = ingreso > 0 ? (ahorro / ingreso) * 100 : 0;
+
+      // Mensaje de resultado
+      let mensaje = `${nombre}, tus gastos totales de la semana son $${totalGastos.toFixed(2)}, `
+        + `promedio diario: $${promedioDiario.toFixed(2)}, ahorro: $${ahorro.toFixed(2)} `
+        + `(${porcentajeAhorro.toFixed(1)}%). `;
+
+      if (porcentajeAhorro > 50) {
+        mensaje += "¡Excelente! Supiste distribuir bien tus gastos y ahorrar esta semana.";
+      } else if (porcentajeAhorro >= 0) {
+        mensaje += "Vas bien, pero podrías ahorrar un poco más.";
+      } else {
+        mensaje += "⚠️ Cuidado, gastaste más de lo que ganaste esta semana.";
+      }
+
+      const resultado = document.getElementById('resultado');
+      resultado.textContent = mensaje;
+      resultado.classList.add('mostrar');
+
+      // Barra de ahorro
+      const barra = document.getElementById('barra-interna');
+      let ancho = Math.max(0, Math.min(100, porcentajeAhorro));
+      barra.style.width = ancho + "%";
+      barra.style.backgroundColor = porcentajeAhorro < 0 ? "#e74c3c" : "#4CAF50";
+
+      // Tabla resumen
+      const cuerpoTabla = document.querySelector("#tabla-resumen tbody");
+      cuerpoTabla.innerHTML = "";
+      dias.forEach((dia, i) => {
+        const fila = document.createElement("tr");
+        fila.innerHTML = `<td>${dia}</td><td>$${gastos[i].toFixed(2)}</td>`;
+        cuerpoTabla.appendChild(fila);
+      });
+      document.getElementById("totalTabla").textContent = "$" + totalGastos.toFixed(2);
+    }
+
+    function limpiar() {
+      document.getElementById('resultado').textContent = "";
+      document.getElementById('barra-interna').style.width = "0%";
+      document.querySelector("#tabla-resumen tbody").innerHTML = "";
+      document.getElementById("totalTabla").textContent = "0";
+    }
+  </script>
+</body>
+</html>
